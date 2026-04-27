@@ -1,0 +1,26 @@
+# Run command (existing in template); keep as-is if already present.
+command: ["python", "app.py"]
+
+# Minimal environment needed by app.py
+env:
+  - name: DATABRICKS_HOST
+    # Example: https://adb-3918166007365649.9.azuredatabricks.net
+    value: "https://adb-3918166007365649.9.azuredatabricks.net"
+
+  - name: SERVING_ENDPOINT
+    # Example: vmmapping-rag-chatbot-65
+    value: "vmmapping-rag-chatbot"
+
+  # Alternatively, specify a full URL and omit HOST + ENDPOINT:
+  # - name: SERVING_ENDPOINT_URL
+  #   value: "https://adb-3918166007365649.9.azuredatabricks.net/serving-endpoints/vmmapping-rag-chatbot-65/invocations"
+
+  # Token: for local dev use a PAT; in Databricks Apps, map this to a secret or inject an OIDC token.
+  - name: DATABRICKS_TOKEN
+    value: "<token>"
+
+  # Optional switches:
+  - name: PAYLOAD_STYLE    # inputs | tf_serving | dataframe_split
+    value: "inputs"
+  - name: INPUTS_KEY       # key used under the "inputs" map
+    value: "query"

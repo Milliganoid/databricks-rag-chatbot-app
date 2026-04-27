@@ -1,0 +1,137 @@
+Based **solely on the content of the Excel file *Conformed‑Zone Mapping v3.53.xlsx***, the **Arrangement table** represents the **central conformed, account‑level entity** that standardises all customer financial products into a single, consistent structure.
+
+***
+
+## What the Arrangement table is
+
+The **Arrangement table** (target table name **`ARRANGEMENT_LATEST_SNAPSHOT`**) is the **golden, business‑ready representation of an account or contract** between the bank and a customer, regardless of the originating product system.
+
+In this model, an *Arrangement* means any ongoing financial agreement such as:
+
+*   A **Savings account**
+*   A **Mortgage**
+*   A **Credit Card**
+*   (and later extensions for Asset Finance, Credit Risk, etc.)
+
+Each row corresponds to **one logical account**, normalised across heterogeneous source systems.
+
+***
+
+## Purpose of the Arrangement table
+
+The table exists to:
+
+*   **Conform disparate source systems** (Savings mainframe, Mortgage mainframe, TSYS credit cards, Asset Finance, etc.)
+*   Provide a **single account view** that downstream consumers can rely on
+*   Act as the **primary hub** that connects:
+    *   Customers (via involvement relationships)
+    *   Products
+    *   Transactions
+    *   Snapshots (daily / monthly)
+    *   Risk, regulatory, and analytical extensions
+
+This is why it sits at the centre of the Conformed Zone data model.
+
+***
+
+## Key design characteristics
+
+### 1. Cross‑product abstraction
+
+The same table structure is used for **Savings, Mortgages, and Credit Cards**, even though the underlying data comes from very different systems.
+
+This is achieved via:
+
+*   A common **ARRANGEMENT\_ID** (a surrogate hash)
+*   **ARRANGEMENT\_TYPE\_ID / NAME** to distinguish product families
+*   Conditional population of attributes based on product type
+
+***
+
+### 2. Snapshot‑based
+
+`ARRANGEMENT_LATEST_SNAPSHOT` is:
+
+*   **Daily snapshot–driven**
+*   Partitioned by **BUSINESS\_EFFECTIVE\_DATE**
+*   Designed so the *latest state* of each arrangement is always accessible
+
+Historical changes are handled via:
+
+*   Business start / effective dates
+*   Separate **monthly snapshot tables** for period reporting
+
+***
+
+### 3. Surrogate identity model
+
+The **ARRANGEMENT\_ID** is:
+
+*   A **derived surrogate key**
+*   Built as a hash of:
+    *   Source System ID
+    *   Source account number
+*   Guarantees:
+    *   Cross‑system uniqueness
+    *   Stable joins across all conformed tables
+
+***
+
+### 4. Business‑meaningful attributes
+
+The table captures the **core lifecycle and financial characteristics** of an account, including:
+
+*   Lifecycle:
+    *   Arrangement start date
+    *   End date
+    *   Status (active / inactive)
+*   Financial position:
+    *   Balances
+    *   Credit limits
+    *   Arrears
+    *   Loan amounts
+*   Commercial attributes:
+    *   Interest rates
+    *   Repayment types
+    *   Product maturity
+*   Regulatory and risk indicators
+
+These are defined **once** and interpreted consistently across products.
+
+***
+
+### 5. Relationship hub
+
+The Arrangement table is intentionally **not standalone**. It is designed to join to:
+
+*   **ARRANGEMENT\_PRODUCT\_RLTNP** (what product the account is on)
+*   **ARRANGEMENT\_INVOLVED\_PARTY\_RLTNP** (who owns or is linked to the account)
+*   **TRANSACTION** tables (activity on the account)
+*   **INTEREST\_RATE\_PERIOD** tables (rate history)
+*   Risk, impairment, collections, and event tables added over time
+
+This makes Arrangement the **anchor entity** of the Conformed Zone.
+
+***
+
+## What it is *not*
+
+*   ❌ It is **not** a raw source table
+*   ❌ It is **not** product‑specific
+*   ❌ It is **not** a transaction‑level dataset
+*   ❌ It is **not** a dimensional “fact” table in the warehouse sense
+
+Instead, it is a **foundational conformed business entity** that everything else builds on.
+
+***
+
+## One‑sentence summary
+
+**The Arrangement table is the canonical, snapshot‑based representation of a customer account, harmonised across all financial products and source systems, and used as the central join point for products, customers, transactions, and analytics.**
+
+If you want, I can also:
+
+*   Contrast Arrangement vs Arrangement Monthly Snapshot
+*   Explain why “Arrangement” is used instead of “Account”
+*   Map this table to a conceptual/LDM view
+*   Summarise only the *mandatory* vs *product‑specific* fields
